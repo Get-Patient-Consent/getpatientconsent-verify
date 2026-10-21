@@ -6,7 +6,7 @@ the signature ([`HOW-TO-VERIFY.md`](HOW-TO-VERIFY.md)) proves these bytes are
 intact and genuine; this document says what they mean, so the record can be
 read without access to Get Patient Consent's systems or source code.
 
-Current format: **1.6**. Older records carry their own `schema_version`; the
+Current format: **1.9**. Older records carry their own `schema_version`; the
 [changes by version](#changes-by-version) table at the end says which fields a
 given version has, so a field that is missing from an older record is read as
 absent by design, not as tampering.
@@ -236,8 +236,10 @@ How the patient's identity was checked before the consent would open.
 |---|---|---|
 | `clinician_id` | system | Identifier of the responsible clinician. |
 | `clinician_name` | system | Their name, kept alongside the identifier so the record stays legible on its own. |
-| `gmc_number` | system | As held at signing; `null` for a clinician without one. From 1.3. |
-| `role` | system | As held at signing, e.g. `"Consultant Vascular Surgeon"`. From 1.3. |
+| `professional_title` | system | As held at signing, e.g. `"Consultant Vascular and Endovascular Surgeon"`; `null` if none was held. From 1.9 (was `role`). |
+| `registration` | system | The clinician's professional registration as held at signing, or `null` for a clinician without one. From 1.9 (was `gmc_number`). An object: `body`, the UK regulator's short name (`"GMC"`, `"GDC"`, `"NMC"`, `"HCPC"`, `"GPhC"` or `"GOC"`); `body_name`, the regulator spelt out (`"General Medical Council"`), so the record reads on its own; `number`, the registration number as entered, without spaces. The number is as the clinician gave it; it is not checked against the regulator's register. |
+| `gmc_number` | system | Records 1.3 to 1.8 only: the GMC number as held at signing; `null` for a clinician without one. Read as `registration` with `body` `"GMC"`. |
+| `role` | system | Records 1.3 to 1.8 only: the role / title as held at signing, e.g. `"Consultant Vascular Surgeon"`. Read as `professional_title`. |
 | `record_issued_at` | system | When the clinician sent the consent to the patient, i.e. when its content was fixed and put to them. It is not the date of the consent discussion, which this system does not record. `null` if sealed without being sent. |
 
 ## `audit`
@@ -254,6 +256,7 @@ should expect:
 
 | Version | Date | Change |
 |---|---|---|
+| 1.9 | 21 Oct 2026 | `clinician.role` renamed `professional_title`; `clinician.gmc_number` replaced by `registration` (`body`, `body_name`, `number`), so a registration with any UK regulator can be sealed, not only the GMC. Readers still accept the old keys; nothing writes them. |
 | 1.6 | 17 Oct 2026 | `signing_statement` removed (never shown on screen). `declarations` now come from the consent's own frozen text. `section_titles` added. `band_label` added to each clinical item. |
 | 1.5 | 13 Oct 2026 | `signature_event.mark` added (the drawn strokes inline); `drawn_signature_sha256` and `drawn_signature_present` removed (nothing outside the record is bound any more). `render.signing_intent` added. |
 | 1.4 | 10 Sep 2026 | `render.patient.confirmed_by_patient` added. |
