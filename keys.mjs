@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // gpc-verify keys — maintain the public signing-key registry (keys/INDEX.json).
 //
-//   node keys.mjs add    --pem <public.pem> --env production|staging [--key-id <id>] [--published-at YYYY-MM-DD]
+//   node keys.mjs add    --pem <public.pem> --env production|staging|sandbox [--key-id <id>] [--published-at YYYY-MM-DD]
 //   node keys.mjs retire <key-id> [--retired-at YYYY-MM-DD]
 //
 // Zero dependencies, like verify.mjs. It never commits: it edits the working
@@ -23,8 +23,14 @@ import { publicKeyFingerprint } from './verify.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const RAW_BASE = 'https://raw.githubusercontent.com/Get-Patient-Consent/getpatientconsent-verify/main';
 
-/** Registry directory per environment. `dev` is deliberately absent: dev keys are not published. */
-const REGISTRY_DIR = { production: 'keys', staging: 'keys/non-production' };
+/**
+ * Registry directory per environment. `dev` is deliberately absent: dev keys are not published.
+ * staging and sandbox share keys/non-production, where every key signs test records only; the
+ * entry's `environment` field says which instance a key belongs to.
+ */
+const REGISTRY_DIR = { production: 'keys', staging: 'keys/non-production', sandbox: 'keys/non-production' };
+/** Each registry once, for the commands that walk all of them. */
+const REGISTRY_DIRS = [...new Set(Object.values(REGISTRY_DIR))];
 
 function fail(msg) {
   console.error(`gpc-verify keys: ${msg}`);
@@ -162,7 +168,7 @@ function cmdRetire(args) {
   if (!keyId) fail('retire requires <key-id>');
   const retiredAt = args['retired-at'] ? assertDate(args['retired-at'], '--retired-at') : today();
 
-  for (const dir of Object.values(REGISTRY_DIR)) {
+  for (const dir of REGISTRY_DIRS) {
     const { path: indexPath, index } = readIndex(dir);
     const entry = index.keys.find((k) => k.key_id === keyId);
     if (!entry) continue;
@@ -201,13 +207,13 @@ function main() {
     case 'retire':
       return cmdRetire(args);
     case 'check': {
-      const problems = Object.values(REGISTRY_DIR).flatMap((d) => checkIndex(d).map((p) => `${d}: ${p}`));
+      const problems = REGISTRY_DIRS.flatMap((d) => checkIndex(d).map((p) => `${d}: ${p}`));
       if (problems.length) fail(problems.join('\n'));
       console.log('registries consistent');
       return;
     }
     default:
-      console.error('Usage:\n  node keys.mjs add    --pem <public.pem> --env production|staging [--key-id <id>] [--published-at YYYY-MM-DD]\n  node keys.mjs retire <key-id> [--retired-at YYYY-MM-DD]\n  node keys.mjs check');
+      console.error('Usage:\n  node keys.mjs add    --pem <public.pem> --env production|staging|sandbox [--key-id <id>] [--published-at YYYY-MM-DD]\n  node keys.mjs retire <key-id> [--retired-at YYYY-MM-DD]\n  node keys.mjs check');
       process.exit(2);
   }
 }

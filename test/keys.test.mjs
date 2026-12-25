@@ -93,6 +93,29 @@ test('add → publishes, is idempotent, refuses conflicts; retire → flips stat
   assert.match(st, /non-production\/gpc-staging-2099-01\.pem/);
   assert.equal(index(dir, 'keys/non-production').keys.at(-1).environment, 'staging');
 
+  // Sandbox shares the non-production registry and is recorded under its own name,
+  // never as staging. The entries already there are left as they were.
+  const nonProdBefore = index(dir, 'keys/non-production').keys;
+  const sandboxPem = generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey.export({ type: 'spki', format: 'pem' });
+  writeFileSync(join(dir, 'gpc-sandbox-2099-01.public.pem'), sandboxPem);
+  const sb = run(dir, 'add', '--pem', join(dir, 'gpc-sandbox-2099-01.public.pem'), '--env', 'sandbox', '--published-at', '2099-01-01');
+  assert.match(sb, /Published gpc-sandbox-2099-01 \(sandbox\)/);
+  assert.match(sb, /CONSENT_SIGNING_PUBLIC_KEY_URL=https:\/\/raw\.githubusercontent\.com\/.*\/keys\/non-production\/gpc-sandbox-2099-01\.pem/);
+  const nonProdAfter = index(dir, 'keys/non-production').keys;
+  assert.deepEqual(nonProdAfter.slice(0, -1), nonProdBefore);
+  assert.deepEqual(nonProdAfter.at(-1), {
+    key_id: 'gpc-sandbox-2099-01',
+    file: 'gpc-sandbox-2099-01.pem',
+    fingerprint_sha256: publicKeyFingerprint(sandboxPem),
+    environment: 'sandbox',
+    status: 'active',
+    published_at: '2099-01-01',
+    retired_at: null,
+  });
+  assert.equal(index(dir).keys.some((k) => k.key_id === 'gpc-sandbox-2099-01'), false);
+  // A sandbox key retires like any other, found in the shared registry.
+  assert.match(run(dir, 'retire', 'gpc-sandbox-2099-01', '--retired-at', '2099-03-01'), /Retired gpc-sandbox-2099-01 .* in keys\/non-production\/INDEX\.json/);
+
   // Retire: status + date flip, nothing removed, idempotent, unknown id fails.
   assert.match(run(dir, 'retire', 'gpc-2099-01', '--retired-at', '2099-02-01'), /Retired gpc-2099-01/);
   const retired = index(dir).keys.find((k) => k.key_id === 'gpc-2099-01');

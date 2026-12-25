@@ -24,6 +24,8 @@ registry. It never commits.
 npm run keys:add -- --pem ~/gpc-keys/gpc-2026-10.public.pem --env production
 # staging keys go to keys/non-production/ with an environment marker:
 npm run keys:add -- --pem ~/gpc-keys/gpc-staging-2026-10.public.pem --env staging
+# so do sandbox keys, recorded as "environment": "sandbox":
+npm run keys:add -- --pem ~/gpc-keys/gpc-sandbox-2026-12.public.pem --env sandbox
 ```
 
 Then run the `git add`/`commit`/`push` lines it prints. **Push before the key

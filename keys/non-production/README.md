@@ -1,8 +1,14 @@
 # Non-production signing keys
 
-Public keys for **staging and rehearsal** instances. A record signed with any key
+Public keys for **staging, sandbox and rehearsal** instances. A record signed with any key
 here is a test record and must not be treated as a genuine consent. Production
 keys live in [`../INDEX.json`](../INDEX.json) and nowhere else.
+
+Each entry in [`INDEX.json`](INDEX.json) names its instance in `environment`:
+
+- `staging`: our own pre-release test instance.
+- `sandbox`: the instance other companies' developers test their integrations
+  against. Its records hold synthetic patients only.
 
 Same policy as the parent folder: public keys only, append-only, never delete.
 
@@ -15,4 +21,4 @@ openssl pkey -pubin -in keys/non-production/$KEY_ID.pem -outform DER | shasum -a
 ```
 
 Add an entry to [`INDEX.json`](INDEX.json): `key_id`, `file`, `fingerprint_sha256`,
-`environment` (e.g. `staging`), `status: "active"`, `published_at`, `retired_at: null`.
+`environment` (`staging` or `sandbox`), `status: "active"`, `published_at`, `retired_at: null`.
