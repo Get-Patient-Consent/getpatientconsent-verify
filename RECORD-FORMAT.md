@@ -226,7 +226,7 @@ How the patient's identity was checked before the consent would open.
 |---|---|---|
 | `method` | system | `"demographic"`: the patient answered a question only they should know, from their own record. Older records may carry `"email_otp"`, `"email_link"` or `"in_person"`, which predate the current check. |
 | `verified_at` | system | When they passed it. |
-| `challenge_field` | system | Which detail was asked: `"dob"` or `"postcode"`. `null` on older records. |
+| `challenge_field` | system | Which detail was asked. `"dob"` on current records. `"postcode"` on some records sealed before 22 November 2026, when either could be asked. `null` on older records. |
 | `masked_identifier` | system | Reserved; `null`. |
 | `verifier_clinician_id` | system | Reserved for a clinician-attested identity check; `null`. |
 
