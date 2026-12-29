@@ -10,6 +10,15 @@
       "status": "active",
       "published_at": "2026-10-01",
       "retired_at": null
+    },
+    {
+      "key_id": "gpc-sandbox-2026-12",
+      "file": "gpc-sandbox-2026-12.pem",
+      "fingerprint_sha256": "6992909bd87709300b879c25fe6809e4c81a64e78ee53b1e4c54b0e7d54481f5",
+      "environment": "sandbox",
+      "status": "active",
+      "published_at": "2026-12-29",
+      "retired_at": null
     }
   ]
 }
