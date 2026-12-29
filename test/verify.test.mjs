@@ -114,6 +114,22 @@ test('a schema 1.9 record verifies, and tampering with a question thread breaks 
   assert.equal(verify({ ...v19, canonicalBytes: tampered }).verified, false);
 });
 
+// Schema 1.10: made the same way at GetPatientConsent e46e9c9. 1.10 removes
+// render.context, which the 1.9 vector still carries in its signed bytes.
+const v110 = {
+  canonicalBytes: readFileSync(vec('sample-1.10.canonical.json')),
+  integrity: JSON.parse(readFileSync(vec('sample-1.10.integrity.json'), 'utf8')),
+  publicKeyPem: readFileSync(vec('sample-1.10.public.pem'), 'utf8'),
+};
+
+test('a schema 1.10 record verifies and carries no render.context; a 1.9 record still does', () => {
+  assert.equal(verify(v110).verified, true);
+  const record = JSON.parse(v110.canonicalBytes.toString('utf8'));
+  assert.equal(record.schema_version, '1.10');
+  assert.equal('context' in record.render, false);
+  assert.equal('context' in JSON.parse(v19.canonicalBytes.toString('utf8')).render, true);
+});
+
 test('CLI runs when invoked through a symlink in a path with a space (npm bin, macOS /var)', () => {
   // Regression: the entry-point guard compared import.meta.url to argv[1] as
   // strings, so this exited 0 with no output — indistinguishable from a pass.

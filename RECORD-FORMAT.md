@@ -6,7 +6,7 @@ the signature ([`HOW-TO-VERIFY.md`](HOW-TO-VERIFY.md)) proves these bytes are
 intact and genuine; this document says what they mean, so the record can be
 read without access to Get Patient Consent's systems or source code.
 
-Current format: **1.9**. Older records carry their own `schema_version`; the
+Current format: **1.10**. Older records carry their own `schema_version`; the
 [changes by version](#changes-by-version) table at the end says which fields a
 given version has, so a field that is missing from an older record is read as
 absent by design, not as tampering.
@@ -79,9 +79,15 @@ the signature.
 
 ### `render.context`
 
+1.9 and earlier only; removed at 1.10. Its last field, `payment_class`, was
+never a consent fact: the patient consents to a procedure, not to who pays, and
+each procedure's `code_system` already shows which coding scheme applied.
+Records sealed before 1.10 keep the block in their signed bytes, and they verify
+as sealed.
+
 | Field | Kind | Meaning |
 |---|---|---|
-| `payment_class` | content | `"nhs"`, `"private"` or `null`. |
+| `payment_class` | content | `"nhs"`, `"private"` or `null`. 1.9 and earlier only. |
 
 ### Sections and their order
 
@@ -262,6 +268,7 @@ should expect:
 
 | Version | Date | Change |
 |---|---|---|
+| 1.10 | 22 Oct 2026 | `render.context` removed, with its last field `payment_class` (who pays is not part of what the patient consents to; each procedure's `code_system` already records the coding scheme). |
 | 1.9 | 21 Oct 2026 | `clinician.role` renamed `professional_title`; `clinician.gmc_number` replaced by `registration` (`body`, `body_name`, `number`), so a registration with any UK regulator can be sealed, not only the GMC. Readers still accept the old keys; nothing writes them. |
 | 1.8 | 19 Oct 2026 | Each of `render.questions` gains `status`, `closed_by` and `closed_at`, replacing `satisfaction_confirmed_at` and `confirmation_method`, so a withdrawn question stays on the record. `section_context` is `"not_from_a_section"` instead of `null`. Clinician messages gain `ai_assisted`. |
 | 1.7 | 19 Oct 2026 | Each of `render.questions` is a thread: `messages` (`from`, `text`, `at`, plus the clinician's details on a reply) replaces `question`, `asked_at` and `answers`, so a patient's follow-up joins the question it follows. |
