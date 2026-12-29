@@ -1,0 +1,9 @@
+{
+  "consent_event_id": "cr_1",
+  "canonical_sha256": "05118d92377c9199569c505a655d1624e4ab1b6a22106bd49cc12859e1052e4f",
+  "server_signature": "MEUCIQC5ffAbXrCKvj732ObJeKupNRHPnBTc4DuWDc7z85SSAwIgDCpodqpP+04PtdfMLkqKZrlo64hxNgsLKxQjGV10XGQ=",
+  "algorithm": "ES256",
+  "key_id": "gpc-test-vector-1.9",
+  "key_fingerprint_sha256": "053e639c0898d41bc7b24dda17786975cb1a5e0ed84adf2c514d273fb99df26f",
+  "public_key_url": "https://example.test/keys/gpc-test-vector-1.9.pem"
+}

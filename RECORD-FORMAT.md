@@ -171,16 +171,22 @@ appear with `granted: null`.
 
 ### `render.questions`
 
-Questions the patient asked through the consent and the answers they received.
+Questions the patient asked through the consent, each kept as one thread: the
+question, the clinician's replies and any follow-up the patient added, in the
+order they were written. A question the patient withdrew stays on the record,
+with when they withdrew it. From 1.8 nothing in this block is `null`; each
+"nothing here" case has its own word instead.
 
 | Field | Kind | Meaning |
 |---|---|---|
-| `question` | patient | The question as typed. |
-| `asked_at` | system | When. |
-| `section_context` | system | Which section the patient was on when they asked; `null` if asked from the questions page. |
-| `answers` | | Each answer: `answer` (content, the clinician's words), `answered_by_clinician_id` and `answered_by_clinician_name` (system; both kept so the record stays legible without the identifier), `answered_at`, and `resolution_context` (`"online"`, or `"in_person"` when the answer was given in conversation and recorded afterwards). |
-| `satisfaction_confirmed_at` | patient | When the patient confirmed "Yes, I'm satisfied" with the answer. `null` if not yet; a consent cannot be signed with an unconfirmed answer. |
-| `confirmation_method` | system | How that confirmation was given: `"PATIENT_DIGITAL"` (the patient tapped it on their device) or `"CLINICIAN_VERBAL"` (the clinician recorded a verbal confirmation). `null` until confirmed. |
+| `section_context` | system | The title of the section the patient was reading when they asked. `"not_from_a_section"` if asked from the questions page (`null` before 1.8). |
+| `messages` | | The thread in order, from 1.7; `messages[0]` is the question as asked. Each message has `from` (`"patient"` or `"clinician"`), `text` (patient for a patient message, content for a clinician's) and `at` (system: when it was sent). A clinician message also has `clinician_id` and `clinician_name` (system; both kept so the record stays legible without the identifier), `resolution_context` (`"online"`, or `"in_person"` when the answer was given in conversation and recorded afterwards), and from 1.8 `ai_assisted`, which is always `"not_implemented"`: AI-drafted answers are not built, and a `false` would imply the feature exists. |
+| `status` | system | How the thread stood when the record was sealed: `"open"` (waiting for the clinician), `"responded"` (answered, not yet closed by the patient), `"satisfied"` (the patient confirmed they were satisfied), `"resolved_in_person"` (the clinician recorded that it was settled in conversation) or `"withdrawn"` (the patient withdrew it). From 1.8. |
+| `closed_by` | system | `"patient"` for `satisfied` or `withdrawn`, `"clinician"` for `resolved_in_person`, otherwise `"not_closed"`. From 1.8. |
+| `closed_at` | system | When the thread closed. `"not_closed"` if it had not; `"not_recorded"` if it closed before closure times were kept. From 1.8. |
+| `question`, `asked_at`, `answers` | | 1.6 and earlier only, replaced by `messages` at 1.7. `question` was the patient's question as typed and `asked_at` when. Each of the `answers` had `answer` (content, the clinician's words), `answered_by_clinician_id`, `answered_by_clinician_name`, `answered_at` and `resolution_context`. A patient follow-up had no place in this shape. |
+| `satisfaction_confirmed_at` | patient | 1.7 and earlier only, replaced by `status`, `closed_by` and `closed_at` at 1.8. When the patient confirmed "Yes, I'm satisfied" with the answer; `null` if not yet. |
+| `confirmation_method` | system | 1.7 and earlier only, removed at 1.8. How that confirmation was given: `"PATIENT_DIGITAL"` (the patient tapped it on their device) or `"CLINICIAN_VERBAL"` (the clinician recorded a verbal confirmation). `null` until confirmed. It could not record a withdrawal. |
 
 ### `render.checkpoints`
 
@@ -257,6 +263,8 @@ should expect:
 | Version | Date | Change |
 |---|---|---|
 | 1.9 | 21 Oct 2026 | `clinician.role` renamed `professional_title`; `clinician.gmc_number` replaced by `registration` (`body`, `body_name`, `number`), so a registration with any UK regulator can be sealed, not only the GMC. Readers still accept the old keys; nothing writes them. |
+| 1.8 | 19 Oct 2026 | Each of `render.questions` gains `status`, `closed_by` and `closed_at`, replacing `satisfaction_confirmed_at` and `confirmation_method`, so a withdrawn question stays on the record. `section_context` is `"not_from_a_section"` instead of `null`. Clinician messages gain `ai_assisted`. |
+| 1.7 | 19 Oct 2026 | Each of `render.questions` is a thread: `messages` (`from`, `text`, `at`, plus the clinician's details on a reply) replaces `question`, `asked_at` and `answers`, so a patient's follow-up joins the question it follows. |
 | 1.6 | 17 Oct 2026 | `signing_statement` removed (never shown on screen). `declarations` now come from the consent's own frozen text. `section_titles` added. `band_label` added to each clinical item. |
 | 1.5 | 13 Oct 2026 | `signature_event.mark` added (the drawn strokes inline); `drawn_signature_sha256` and `drawn_signature_present` removed (nothing outside the record is bound any more). `render.signing_intent` added. |
 | 1.4 | 10 Sep 2026 | `render.patient.confirmed_by_patient` added. |

@@ -96,6 +96,24 @@ test('a schema 1.6 record verifies under the published gpc-2026-06 key', () => {
   assert.equal(JSON.parse(v16.canonicalBytes.toString('utf8')).schema_version, '1.6');
 });
 
+// Schema 1.9: built by the app's own record builder from its test fixture and
+// signed by its own signer, with a throwaway key, at GetPatientConsent ad88f6d~1
+// (the last commit sealing 1.9). It carries a question thread in the 1.7/1.8 shape.
+const v19 = {
+  canonicalBytes: readFileSync(vec('sample-1.9.canonical.json')),
+  integrity: JSON.parse(readFileSync(vec('sample-1.9.integrity.json'), 'utf8')),
+  publicKeyPem: readFileSync(vec('sample-1.9.public.pem'), 'utf8'),
+};
+
+test('a schema 1.9 record verifies, and tampering with a question thread breaks it', () => {
+  assert.equal(verify(v19).verified, true);
+  const record = JSON.parse(v19.canonicalBytes.toString('utf8'));
+  assert.equal(record.schema_version, '1.9');
+  const tampered = Buffer.from(v19.canonicalBytes.toString('utf8').replace(`"status":"${record.render.questions[0].status}"`, '"status":"withdrawn"'));
+  assert.notDeepEqual(tampered, v19.canonicalBytes);
+  assert.equal(verify({ ...v19, canonicalBytes: tampered }).verified, false);
+});
+
 test('CLI runs when invoked through a symlink in a path with a space (npm bin, macOS /var)', () => {
   // Regression: the entry-point guard compared import.meta.url to argv[1] as
   // strings, so this exited 0 with no output — indistinguishable from a pass.
