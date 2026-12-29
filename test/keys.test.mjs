@@ -69,7 +69,7 @@ test('add → publishes, is idempotent, refuses conflicts; retire → flips stat
   assert.match(out, /Published gpc-2099-01 \(production\)/);
   assert.match(out, /CONSENT_SIGNING_PUBLIC_KEY_URL=https:\/\/raw\.githubusercontent\.com\/.*\/keys\/gpc-2099-01\.pem/);
   // The URL reads from main, so the printed steps must go as far as main.
-  assert.match(out, /git push origin HEAD:main/);
+  assert.match(out, /git push origin HEAD:main[\s\S]*git fetch origin main:main/);
   const after = index(dir);
   assert.equal(after.keys.length, before + 1);
   const entry = after.keys.at(-1);
@@ -121,7 +121,7 @@ test('add → publishes, is idempotent, refuses conflicts; retire → flips stat
   // Retire: status + date flip, nothing removed, idempotent, unknown id fails.
   const rt = run(dir, 'retire', 'gpc-2099-01', '--retired-at', '2099-02-01');
   assert.match(rt, /Retired gpc-2099-01/);
-  assert.match(rt, /git push origin HEAD:main/);
+  assert.match(rt, /git push origin HEAD:main[\s\S]*git fetch origin main:main/);
   const retired = index(dir).keys.find((k) => k.key_id === 'gpc-2099-01');
   assert.equal(retired.status, 'retired');
   assert.equal(retired.retired_at, '2099-02-01');

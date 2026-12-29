@@ -30,7 +30,9 @@ npm run keys:add -- --pem ~/gpc-keys/gpc-sandbox-2026-12.public.pem --env sandbo
 
 Then run the git lines it prints: commit and push your branch, then publish to
 `main` with `git push origin HEAD:main`. That takes every commit on your branch,
-not just the key, so look at `git log --oneline origin/main..HEAD` first.
+not just the key, so look at `git log --oneline origin/main..HEAD` first. The push
+moves `main` on GitHub only; `git fetch origin main:main` brings your local
+`main` up to date.
 
 **Publish to `main` before the key signs anything** — the
 `CONSENT_SIGNING_PUBLIC_KEY_URL` it prints is dead until `main` has the file. The

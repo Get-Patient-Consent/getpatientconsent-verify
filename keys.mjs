@@ -118,6 +118,9 @@ function printGitSteps(files, message) {
   console.log('Then publish to main. This takes every commit on your branch, so check the list first:');
   console.log('  git fetch origin && git log --oneline origin/main..HEAD');
   console.log('  git push origin HEAD:main');
+  console.log('');
+  console.log('That moves main on GitHub only. Bring your local main up to date (skip this if you are on main):');
+  console.log('  git fetch origin main:main');
 }
 
 function cmdAdd(args) {
