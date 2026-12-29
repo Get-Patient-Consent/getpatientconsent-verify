@@ -28,9 +28,13 @@ npm run keys:add -- --pem ~/gpc-keys/gpc-staging-2026-10.public.pem --env stagin
 npm run keys:add -- --pem ~/gpc-keys/gpc-sandbox-2026-12.public.pem --env sandbox
 ```
 
-Then run the `git add`/`commit`/`push` lines it prints. **Push before the key
-signs anything** — the `CONSENT_SIGNING_PUBLIC_KEY_URL` it prints is dead until
-`main` has the file.
+Then run the git lines it prints: commit and push your branch, then publish to
+`main` with `git push origin HEAD:main`. That takes every commit on your branch,
+not just the key, so look at `git log --oneline origin/main..HEAD` first.
+
+**Publish to `main` before the key signs anything** — the
+`CONSENT_SIGNING_PUBLIC_KEY_URL` it prints is dead until `main` has the file. The
+`curl` line it prints confirms the key is live.
 
 ## Retiring a key
 
@@ -41,7 +45,8 @@ last record:
 npm run keys:retire -- gpc-2026-06
 ```
 
-This flips `status` to `retired` and sets `retired_at`. The `.pem` stays.
+This flips `status` to `retired` and sets `retired_at`. The `.pem` stays. Run the
+git lines it prints, including the push to `main`.
 
 ## Checking
 

@@ -105,6 +105,21 @@ export function checkIndex(dir) {
   return problems;
 }
 
+/**
+ * The git steps that take a registry change live. Published URLs read from main, so pushing the
+ * working branch is not enough. HEAD:main is a plain (non-force) push: it needs no checkout of
+ * main, and git rejects it if main has commits this branch lacks.
+ */
+function printGitSteps(files, message) {
+  console.log(`  git add ${files.join(' ')}`);
+  console.log(`  git commit -m "${message}"`);
+  console.log('  git push');
+  console.log('');
+  console.log('Then publish to main. This takes every commit on your branch, so check the list first:');
+  console.log('  git fetch origin && git log --oneline origin/main..HEAD');
+  console.log('  git push origin HEAD:main');
+}
+
 function cmdAdd(args) {
   if (!args.pem) fail('add requires --pem <public.pem>');
   const dir = REGISTRY_DIR[args.env];
@@ -155,12 +170,14 @@ function cmdAdd(args) {
   console.log(`  ${dir}/${file}`);
   console.log(`  ${dir}/INDEX.json  +1 entry, fingerprint ${fingerprint}`);
   console.log('');
-  console.log('Commit and push — the URL below is dead until main has it:');
-  console.log(`  git add ${dir}/${file} ${dir}/INDEX.json`);
-  console.log(`  git commit -m "keys: publish ${keyId}${args.env === 'production' ? '' : ` (${args.env})`}"`);
-  console.log('  git push');
+  console.log('Commit and push:');
+  printGitSteps([`${dir}/${file}`, `${dir}/INDEX.json`], `keys: publish ${keyId}${args.env === 'production' ? '' : ` (${args.env})`}`);
+  const url = `${RAW_BASE}/${dir}/${file}`;
   console.log('');
-  console.log(`  CONSENT_SIGNING_PUBLIC_KEY_URL=${RAW_BASE}/${dir}/${file}`);
+  console.log('The URL is dead until main has the key. Check it before the key signs anything (a 404 can stay cached for a few minutes):');
+  console.log(`  curl -fsS ${url}`);
+  console.log('');
+  console.log(`  CONSENT_SIGNING_PUBLIC_KEY_URL=${url}`);
 }
 
 function cmdRetire(args) {
@@ -181,9 +198,7 @@ function cmdRetire(args) {
     writeIndex(indexPath, index);
     console.log(`Retired ${keyId} as of ${retiredAt} in ${dir}/INDEX.json. The key file stays — retired keys are never removed.`);
     console.log('');
-    console.log(`  git add ${dir}/INDEX.json`);
-    console.log(`  git commit -m "keys: retire ${keyId}"`);
-    console.log('  git push');
+    printGitSteps([`${dir}/INDEX.json`], `keys: retire ${keyId}`);
     return;
   }
   fail(`${keyId} is not in any registry`);
